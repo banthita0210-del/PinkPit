@@ -1,4 +1,4 @@
-# 🌸 PinkPitch – Football Jersey Store
+# PinkPitch – Football Jersey E-Commerce Platform 
 
 <p align="center">
   <img src="client/public/logo.png" alt="PinkPitch Logo" width="180" style="border-radius: 20px; box-shadow: 0 8px 24px rgba(232, 62, 140, 0.25);" />
@@ -24,14 +24,11 @@
 1. [ภาพรวมระบบ (Overview)](#-ภาพรวมระบบ-overview)
 2. [ลิงก์ใช้งานระบบ (System URLs)](#-ลิงก์ใช้งานระบบ-system-urls)
 3. [สิ่งที่ต้องติดตั้งก่อนเริ่ม (Prerequisites)](#-สิ่งที่ต้องติดตั้งก่อนเริ่ม-prerequisites)
-4. [⚡ เริ่มต้นใช้งานแบบด่วน (Quick Start)](#-เริ่มต้นใช้งานแบบด่วน-quick-start)
+4. [เริ่มต้นใช้งานแบบด่วน (Quick Start)](#-เริ่มต้นใช้งานแบบด่วน-quick-start)
 5. [โครงสร้างโปรเจกต์ (Project Structure)](#-โครงสร้างโปรเจกต์-project-structure)
 6. [การตั้งค่าฐานข้อมูล PostgreSQL & pgAdmin](#-การตั้งค่าฐานข้อมูล-postgresql--pgadmin)
 7. [บัญชีผู้ใช้สำหรับทดสอบ (Test Accounts)](#-บัญชีผู้ใช้สำหรับทดสอบ-test-accounts)
 8. [รวมคำสั่งทั้งหมด (NPM Scripts)](#-รวมคำสั่งทั้งหมด-npm-scripts)
-9. [การทดสอบ API & Swagger](#-การทดสอบ-api--swagger)
-10. [การรันชุดทดสอบอัตโนมัติ (Automated Testing)](#-การรันชุดทดสอบอัตโนมัติ-automated-testing)
-11. [คำถามที่พบบ่อยและการแก้ปัญหา (Troubleshooting)](#-คำถามที่พบบ่อยและการแก้ปัญหา-troubleshooting)
 
 ---
 
@@ -305,62 +302,6 @@ SELECT id, user_id, total_amount, status, created_at FROM transactions ORDER BY 
 | `npm run db:demo` | สร้างบัญชีลูกค้าทดสอบ `demo@pinkpitch.test` |
 | `npm run build` | ทำการ Build Source Code ฝั่ง Frontend สำหรับ Production (`client/dist`) |
 | `npm test` | รันชุดทดสอบอัตโนมัติ (ต้องตั้งค่า `TEST_DATABASE_URL` ก่อน) |
-
----
-
-## 🧪 การทดสอบ API & Swagger
-
-### 1. ทดสอบผ่าน Swagger Interactive UI
-เปิดเบราว์เซอร์ไปที่: **[http://localhost:3000/api-docs](http://localhost:3000/api-docs)**  
-สามารถทดสอบเรียก Endpoint ต่างๆ ได้โดยตรงผ่านหน้าเว็บ (หากเป็น Endpoint ที่ต้องใช้สิทธิ์ ให้กดปุ่ม **Authorize** แล้ววาง JWT Token)
-
-### 2. ตัวอย่างคำสั่ง cURL
-
-```bash
-# ตรวจสอบสถานะการเชื่อมต่อเซิร์ฟเวอร์
-curl http://localhost:3000/api/health
-
-# ดึงรายการสินค้าทั้งหมด (ค้นหาคำว่า real madrid)
-curl "http://localhost:3000/api/products?search=real%20madrid"
-
-# สมัครสมาชิกใหม่
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"fullName":"Nontawat Dev","email":"test@pinkpitch.test","password":"Password@1234"}'
-
-# เข้าสู่ระบบ
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@pinkpitch.test","password":"Password@1234"}'
-```
-
----
-
-## 🤖 การรันชุดทดสอบอัตโนมัติ (Automated Testing)
-
-ชุดทดสอบของ Backend ประกอบด้วย **33 Test Cases** ที่ทำงานกับ PostgreSQL จริง ครอบคลุม:
-- สมัครสมาชิก / ตรวจสอบอีเมลซ้ำ / การแฮชรหัสผ่านด้วย bcrypt
-- การยืนยันตัวตนด้วย JWT และการแบ่งสิทธิ์ Admin / Customer
-- การทำ CRUD สินค้า และการตัดสต็อกเมื่อมีการสั่งซื้อ
-- การป้องกันการซื้อเกินสต็อก และ Database Transaction Rollback
-
-### วิธีรันชุดทดสอบ:
-1. สร้างฐานข้อมูลสำหรับเทสต์แยกต่างหาก (ชื่อต้องมีคำว่า `test`):
-   ```bash
-   psql -U postgres -c "CREATE DATABASE pinkpitch_test;"
-   ```
-2. รันคำสั่งเทสต์:
-   ```bash
-   # บน Windows PowerShell
-   $env:TEST_DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/pinkpitch_test"
-   $env:JWT_SECRET="test-secret-key-at-least-32-chars-long"
-   npm test
-
-   # บน macOS / Linux
-   TEST_DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/pinkpitch_test \
-   JWT_SECRET=test-secret-key-at-least-32-chars-long \
-   npm test
-   ```
 
 ---
 
