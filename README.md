@@ -1,228 +1,422 @@
-n
+# 🌸 PinkPitch – Football Jersey Store
 
-# PinkPitch – Football Jersey Store
+<p align="center">
+  <img src="client/public/logo.png" alt="PinkPitch Logo" width="180" style="border-radius: 20px; box-shadow: 0 8px 24px rgba(232, 62, 140, 0.25);" />
+</p>
 
-ระบบร้านค้าออนไลน์จำหน่ายเสื้อฟุตบอล ธีมสีชมพู
-**Frontend:** Vue 3 + Vite + Vue Router + Axios · **Backend:** Node.js + Express · **ฐานข้อมูล:** PostgreSQL · **ยืนยันตัวตน:** JWT + bcrypt · **เอกสาร API:** OpenAPI / Swagger UI
+<p align="center">
+  <strong>ระบบร้านค้าออนไลน์จำหน่ายเสื้อฟุตบอลแท้ ธีมสีชมพูหรูหรา (Pastel Pink Luxury)</strong><br />
+  ขับเคลื่อนด้วยสถาปัตยกรรม Full-Stack Modern Web Application
+</p>
 
-```text
-pinkpitch/
-├── client/                  Frontend (Vue 3 + Vite)  → http://localhost:5173
-│   ├── src/                 components, layouts, views, router, services (Axios), stores, utils
-│   ├── .env.example
-│   └── package.json
-├── server/                  Backend (Express + PostgreSQL)  → http://localhost:3000
-│   ├── src/                 config, controllers, middleware, routes, services, validators, utils, docs/openapi.yaml
-│   ├── database/            schema.sql (สร้างตาราง + avatar_url), seed.sql (สินค้าเริ่มต้นทั้งหมด 34 รายการ)
-│   ├── scripts/             runSql, createAdmin, createDemoUser, resetDb
-│   ├── tests/               Automated tests (PostgreSQL จริง)
-│   ├── .env.example
-│   └── package.json
-└── package.json             สคริปต์ลัดจาก root
-```
-
-**ข้อมูลทุกอย่างผ่าน REST API** Frontend ไม่เชื่อมต่อ PostgreSQL โดยตรง
-
-| URL                              | ใช้ทำอะไร                                    |
-| -------------------------------- | ----------------------------------------------------- |
-| http://localhost:5173            | เว็บไซต์ (Frontend)                           |
-| http://localhost:3000/api        | API Base URL                                          |
-| http://localhost:3000/api-docs   | Swagger UI                                            |
-| http://localhost:3000/api/health | ตรวจสอบสถานะ Backend + ฐานข้อมูล |
+<p align="center">
+  <img src="https://img.shields.io/badge/Frontend-Vue%203%20%2B%20Vite-42b883?style=for-the-badge&logo=vue.js&logoColor=white" alt="Vue 3" />
+  <img src="https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL%2012%2B-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-ff69b4?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT" />
+  <img src="https://img.shields.io/badge/API_Docs-OpenAPI%20%2F%20Swagger-85ea2d?style=for-the-badge&logo=swagger&logoColor=black" alt="Swagger" />
+</p>
 
 ---
 
-## 1) สิ่งที่ต้องติดตั้ง
+## 📌 สารบัญ (Table of Contents)
 
-| โปรแกรม               | เวอร์ชัน                      | ลิงก์                           |
-| ---------------------------- | ------------------------------------- | ------------------------------------ |
-| Node.js (มาพร้อม npm) | 18 ขึ้นไป (แนะนำ 20 LTS)   | https://nodejs.org                   |
-| PostgreSQL                   | 12 ขึ้นไป (ทดสอบกับ 16) | https://www.postgresql.org/download/ |
+1. [ภาพรวมระบบ (Overview)](#-ภาพรวมระบบ-overview)
+2. [ลิงก์ใช้งานระบบ (System URLs)](#-ลิงก์ใช้งานระบบ-system-urls)
+3. [สิ่งที่ต้องติดตั้งก่อนเริ่ม (Prerequisites)](#-สิ่งที่ต้องติดตั้งก่อนเริ่ม-prerequisites)
+4. [⚡ เริ่มต้นใช้งานแบบด่วน (Quick Start)](#-เริ่มต้นใช้งานแบบด่วน-quick-start)
+5. [โครงสร้างโปรเจกต์ (Project Structure)](#-โครงสร้างโปรเจกต์-project-structure)
+6. [การตั้งค่าฐานข้อมูล PostgreSQL & pgAdmin](#-การตั้งค่าฐานข้อมูล-postgresql--pgadmin)
+7. [บัญชีผู้ใช้สำหรับทดสอบ (Test Accounts)](#-บัญชีผู้ใช้สำหรับทดสอบ-test-accounts)
+8. [รวมคำสั่งทั้งหมด (NPM Scripts)](#-รวมคำสั่งทั้งหมด-npm-scripts)
+9. [การทดสอบ API & Swagger](#-การทดสอบ-api--swagger)
+10. [การรันชุดทดสอบอัตโนมัติ (Automated Testing)](#-การรันชุดทดสอบอัตโนมัติ-automated-testing)
+11. [คำถามที่พบบ่อยและการแก้ปัญหา (Troubleshooting)](#-คำถามที่พบบ่อยและการแก้ปัญหา-troubleshooting)
 
-ตรวจสอบ: `node -v`, `npm -v`, `psql --version` — ระหว่างติดตั้ง PostgreSQL ให้จดรหัสผ่านของผู้ใช้ `postgres`
-Dependencies อื่นติดตั้งอัตโนมัติด้วย `npm install` (Backend: express, pg, jsonwebtoken, bcryptjs, zod, helmet, cors, express-rate-limit, swagger-ui-express, dotenv · Frontend: vue, vue-router, axios, lucide-vue-next, vite)
+---
 
-## 2) สร้างฐานข้อมูล
+## 📖 ภาพรวมระบบ (Overview)
 
-```bash
-psql -U postgres -c "CREATE DATABASE pinkpitch;"
-```
+**PinkPitch** เป็นระบบร้านค้าออนไลน์จำหน่ายเสื้อฟุตบอลเกรด Authentic 100% ออกแบบเน้นความหรูหรา ใช้งานง่าย และตอบสนองรวดเร็ว:
 
-(หรือสร้างผ่าน pgAdmin ชื่อ `pinkpitch`)
+- 🎨 **Frontend:** พัฒนาด้วย **Vue 3 (Composition API)** ร่วมกับ **Vite** และ **Vue Router** ใช้ Axios ในการดึงข้อมูล และตกแต่งด้วยโทนสีชมพูพรีเมียม
+- ⚙️ **Backend:** พัฒนาด้วย **Node.js (Express)** ให้บริการ **RESTful API** พร้อมระบบความปลอดภัยด้วย Helmet, CORS, Rate Limiting และ Zod Validation
+- 🗄️ **Database:** ใช้ **PostgreSQL** จัดเก็บข้อมูลจริงทั้งหมด (สมาชิก, สินค้า, สต็อก, คำสั่งซื้อ) ไม่มีโหมด Mock
+- 🔐 **Authentication:** ยืนยันตัวตนด้วย **JSON Web Token (JWT)** และเข้ารหัสผ่านด้วย **bcrypt** แยกสิทธิ์ชัดเจนระหว่างผู้ดูแลระบบ (Admin) และลูกค้า (Customer)
+- 📄 **API Documentation:** มีเอกสาร API มาตรฐาน **OpenAPI 3.0 (Swagger UI)** ทดสอบยิง API ได้ทันทีผ่านเบราว์เซอร์
 
-## 3) ตั้งค่า Backend
+---
 
-```bash
-cd server
-cp .env.example .env        # Windows: copy .env.example .env
-```
+## 🔗 ลิงก์ใช้งานระบบ (System URLs)
 
-แก้ `server/.env`:
+เมื่อเริ่มรันโปรเจกต์แล้ว สามารถเข้าใช้งานส่วนต่างๆ ได้จาก URL ดังนี้:
 
-| ตัวแปร                                        | คำอธิบาย                                                                                                                                                                                                       |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                    | `postgresql://postgres:รหัสผ่านของคุณ@localhost:5432/pinkpitch` (อักขระพิเศษในรหัสผ่านต้อง URL-encode)                                                                        |
-| `JWT_SECRET`                                      | **ต้องเปลี่ยน** สร้างด้วย `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` (ถ้ายังเป็นค่าตัวอย่าง Backend ไม่ยอมเริ่มทำงาน) |
-| `CLIENT_URL`                                      | Origin ของ Frontend ที่อนุญาต CORS (ค่าเริ่มต้น `http://localhost:5173`)                                                                                                                      |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | บัญชี Admin ที่จะสร้างในขั้นตอนถัดไป (รหัสผ่านอย่างน้อย 10 ตัวอักษร)                                                                                             |
+| ส่วนงาน | URL | คำอธิบาย |
+| :--- | :--- | :--- |
+| 🌐 **Frontend (เว็บไซต์)** | [http://localhost:5173](http://localhost:5173) | หน้าร้านค้าสำหรับลูกค้า และระบบจัดการหลังบ้านสำหรับ Admin |
+| 🔌 **Backend REST API** | [http://localhost:3000/api](http://localhost:3000/api) | API Base URL สำหรับเชื่อมต่อข้อมูล |
+| 📑 **Swagger API Docs** | [http://localhost:3000/api-docs](http://localhost:3000/api-docs) | หน้าเอกสาร API แบบ Interactive ทดสอบยิง Request ได้ |
+| 🩺 **Health Check** | [http://localhost:3000/api/health](http://localhost:3000/api/health) | ตรวจสอบสถานะการทำงานของเซิร์ฟเวอร์และการเชื่อมต่อ Database |
 
-## 4) ติดตั้ง Dependencies และสร้าง Admin
+---
 
-```bash
-npm install
-npm run db:admin      # สร้างบัญชี Admin จาก ADMIN_* ใน .env (hash รหัสผ่านก่อนบันทึก)
-npm run db:demo       # (ไม่บังคับ) สร้างลูกค้าตัวอย่าง demo@pinkpitch.test / Demo@12345 สำหรับสาธิต
-```
+## 💻 สิ่งที่ต้องติดตั้งก่อนเริ่ม (Prerequisites)
 
-**ตารางและสินค้าเริ่มต้นสร้างให้อัตโนมัติ** เมื่อเปิด Backend (ขั้นตอนที่ 5) โดยใช้ `server/database/schema.sql` (`CREATE ... IF NOT EXISTS` ไม่ลบข้อมูลเดิม) และถ้าตาราง `products` ว่างจะเพิ่มสินค้าเริ่มต้น 34 รายการจาก `server/database/seed.sql` ให้ 1 ครั้ง ข้อมูลทั้งหมดอยู่ใน PostgreSQL จริง เปิดดูใน pgAdmin ได้ทันที
+| โปรแกรม | เวอร์ชันที่แนะนำ | วิธีตรวจสอบบนเครื่อง | ดาวน์โหลด |
+| :--- | :--- | :--- | :--- |
+| **Node.js** | 18.x ขึ้นไป (แนะนำ 20 LTS หรือ 22) | `node -v` และ `npm -v` | [nodejs.org](https://nodejs.org/) |
+| **PostgreSQL** | 12.x ขึ้นไป (รองรับ 16, 17, 18) | `psql --version` หรือเปิด pgAdmin | [postgresql.org](https://www.postgresql.org/download/) |
 
-- สร้างตาราง/สินค้าเองโดยไม่เปิดเซิร์ฟเวอร์: `npm run db:init` (หรือ `db:schema` / `db:seed` / `db:setup`) หรือเปิด `schema.sql` แล้ว `seed.sql` ใน pgAdmin → Query Tool → Execute (F5)
-- ปิดการสร้างอัตโนมัติ: ตั้ง `AUTO_INIT_DB=false` (ปิดเฉพาะการเพิ่มสินค้า: `AUTO_SEED=false`) ใน `server/.env`
-- `db:admin`: ถ้ามีอีเมลนี้อยู่แล้วจะไม่แก้ไข ใช้ `npm run db:admin -- --reset-password` เพื่อตั้งรหัสผ่านใหม่
-- `db:demo` ไม่ทำงานเมื่อ `NODE_ENV=production`
+> [!IMPORTANT]
+> ระหว่างติดตั้ง PostgreSQL กรุณาจำรหัสผ่านของผู้ใช้ `postgres` เพื่อนำมากรอกในไฟล์ตั้งค่า `.env`
 
-### ดูข้อมูลใน pgAdmin
+---
 
-1. เปิด pgAdmin → เชื่อมต่อ Server เดียวกับที่ใช้ใน `DATABASE_URL` (host, port, ฐานข้อมูล, user ต้องตรงกัน — ตอนเปิด Backend จะพิมพ์ปลายทางที่ใช้อยู่ เช่น `localhost:5432/pinkpitch`)
-2. `Databases → pinkpitch → Schemas → public → Tables` คลิกขวาที่ตาราง → **View/Edit Data → All Rows** (กด Refresh ถ้าเพิ่งมีข้อมูลใหม่)
-3. หรือเปิด Query Tool แล้วรัน:
+## ⚡ เริ่มต้นใช้งานแบบด่วน (Quick Start)
 
-```sql
-SELECT id, full_name, email, role, created_at FROM users ORDER BY id;      -- สมาชิก (password_hash เป็นค่าที่เข้ารหัสแล้ว)
-SELECT id, name, price, stock, is_active FROM products ORDER BY id;        -- สินค้าและสต็อก
-SELECT id, user_id, total_amount, status, created_at FROM transactions ORDER BY id DESC;   -- คำสั่งซื้อ
-SELECT * FROM transaction_items ORDER BY transaction_id, id;               -- รายการสินค้าในแต่ละคำสั่งซื้อ
-```
+รันโปรเจกต์ได้ง่ายๆ ใน 3 ขั้นตอน:
 
-ข้อมูลที่บันทึกลงฐานข้อมูลทุกครั้งที่ใช้งานเว็บ: สมัครสมาชิก/แก้โปรไฟล์ (`users`), เพิ่ม/แก้/ลบสินค้าโดย Admin (`products`), กดยืนยันการสั่งซื้อ (`transactions` + `transaction_items` และสต็อกใน `products` ลดลง) และการเปลี่ยนสถานะคำสั่งซื้อ
-ที่เก็บในเบราว์เซอร์ (`localStorage`) มีเพียงตะกร้าที่ยังไม่กดสั่งซื้อ และ Token เข้าสู่ระบบเท่านั้น
+### 1️⃣ ติดตั้ง Dependencies ทั้งหมด
 
-## 5) เปิด Backend
+เปิด Terminal ในโฟลเดอร์โปรเจกต์ แล้วรันคำสั่ง:
 
 ```bash
-npm run dev           # โหมดพัฒนา (รีสตาร์ตอัตโนมัติ)   หรือ   npm start
+npm run install:all
 ```
+*(คำสั่งนี้จะติดตั้งแพ็กเกจให้ทั้งโฟลเดอร์ `server` และ `client` พร้อมกัน)*
 
-ควรเห็น `✅ เชื่อมต่อฐานข้อมูลสำเร็จ` และ `🚀 PinkPitch API: http://localhost:3000/api`
+---
 
-ตรวจสอบ Health Check:
+### 2️⃣ ตั้งค่าไฟล์ Environment (`.env`)
+
+#### ฝั่ง Backend (`server/.env`):
+คัดลอกไฟล์ตัวอย่างและแก้ไข:
 
 ```bash
-curl http://localhost:3000/api/health
-# {"success":true,"message":"ระบบทำงานปกติ","data":{"status":"ok","database":"up",...}}
+# บน Windows PowerShell
+copy server\.env.example server\.env
+
+# บน macOS / Linux
+cp server/.env.example server/.env
 ```
 
-## 6) ตั้งค่าและเปิด Frontend (Terminal ใหม่)
+เปิดไฟล์ `server/.env` แล้วตรวจสอบค่าสำคัญ:
+```env
+PORT=3000
+NODE_ENV=development
 
+# แก้ YOUR_PASSWORD ให้เป็นรหัสผ่าน postgres บนเครื่องของคุณ
+# (หากรหัสผ่านมีอักขระพิเศษ เช่น @ ให้แปลงเป็น URL-encode เช่น @ -> %40)
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/pinkpitch
+
+# สุ่ม Secret Key สำหรับ JWT (ต้องเปลี่ยนจากค่าเริ่มต้น)
+JWT_SECRET=820158bfe4ba01d6b3e5998f01ae61b8a4abf0d2479edc507625827d720b472fb894251ae1af33225200531303923901
+JWT_EXPIRES_IN=1d
+
+CLIENT_URL=http://localhost:5173
+
+# ข้อมูลสร้างบัญชีผู้ดูแลระบบ (Admin)
+ADMIN_NAME=PinkPitch Admin
+ADMIN_EMAIL=admin@pinkpitch.com
+ADMIN_PASSWORD=AdminPinkPitch123!
+```
+
+> [!TIP]
+> หากต้องการสร้างค่า `JWT_SECRET` แบบสุ่มเอง สามารถรันคำสั่ง:  
+> `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+
+#### ฝั่ง Frontend (`client/.env`):
 ```bash
-cd client
-cp .env.example .env        # Windows: copy .env.example .env
-npm install
-npm run dev
+# บน Windows PowerShell
+copy client\.env.example client\.env
+
+# บน macOS / Linux
+cp client/.env.example client/.env
 ```
-
-`client/.env`:
-
+ตรวจสอบให้มีค่า:
 ```env
 VITE_API_BASE_URL=http://localhost:3000/api
 ```
 
-เปิดเว็บที่ **http://localhost:5173** (หลังแก้ `.env` ต้องรัน `npm run dev` ใหม่ ถ้า Vite เปลี่ยนพอร์ต ให้แก้ `CLIENT_URL` ใน `server/.env` ให้ตรงและรีสตาร์ต Backend)
+---
 
-### คำสั่งลัดจาก root
+### 3️⃣ สร้างฐานข้อมูลและเริ่มรันระบบ
 
-```bash
-npm run install:all   # ติดตั้ง Dependencies ทั้ง server และ client
-npm run db:init       # สร้างตาราง + สินค้าเริ่มต้น (ถ้ายังไม่มี)
-npm run db:admin      # สร้าง Admin
-npm run dev:server    # เปิด Backend   (Terminal 1)
-npm run dev:client    # เปิด Frontend  (Terminal 2)
-npm run build         # build Frontend
-npm test              # รันเทสต์ Backend (ต้องตั้ง TEST_DATABASE_URL ดูหัวข้อ 9)
-```
+1. **สร้างฐานข้อมูล `pinkpitch`** (ทำครั้งเดียว):
+   ```bash
+   psql -U postgres -c "CREATE DATABASE pinkpitch;"
+   ```
+   *(หรือคลิกขวาที่ Databases ในโปรแกรม pgAdmin แล้วเลือก Create Database ชื่อ `pinkpitch`)*
 
-(ไม่มีคำสั่งเปิด 2 ส่วนพร้อมกันในหน้าต่างเดียว เพื่อไม่ต้องเพิ่ม Dependency ให้เปิดแยก 2 Terminal)
+2. **เปิดระบบทั้งหมดด้วยคำสั่งเดียว**:
+   ```bash
+   npm run dev
+   ```
+
+ระบบจะเปิดทำงานพร้อมกันทั้ง **Backend (Port 3000)** และ **Frontend (Port 5173)** ทันที!  
+ตารางฐานข้อมูลและสินค้าเริ่มต้น **34 รายการ** จะถูกสร้างให้อัตโนมัติในครั้งแรกที่เปิดเซิร์ฟเวอร์
 
 ---
 
-## 7) ทดลองใช้งาน
+## 📁 โครงสร้างโปรเจกต์ (Project Structure)
 
-| บทบาท                   | อีเมล                                  | รหัสผ่าน                                    |
-| ---------------------------- | ------------------------------------------- | --------------------------------------------------- |
-| Admin                        | ค่า `ADMIN_EMAIL` ใน `server/.env` | ค่า `ADMIN_PASSWORD` ใน `server/.env`      |
-| ลูกค้าตัวอย่าง | `demo@pinkpitch.test`                     | `Demo@12345` (หลังรัน `npm run db:demo`) |
-
-หรือสมัครสมาชิกใหม่ที่หน้า `/register` (จะเป็น `customer` เสมอ)
-
-## 8) ทดสอบ API และตรวจข้อมูลใน PostgreSQL
-
-```bash
-BASE=http://localhost:3000/api
-curl "$BASE/products?search=arsenal"                                   # สินค้าจาก PostgreSQL
-curl -X POST $BASE/auth/register -H 'Content-Type: application/json' \
-  -d '{"fullName":"Test User","email":"test@example.com","password":"Password123"}'
+```text
+pinkpitch/
+├── client/                     # ส่วนหน้าเว็บ (Frontend: Vue 3 + Vite)
+│   ├── public/                 # รูปภาพและ Asset สาธารณะ (โลโก้, favicon)
+│   ├── src/
+│   │   ├── assets/             # ไฟล์ CSS สไตล์ส่วนกลางและตัวแปรสีธีมชมพู
+│   │   ├── components/         # คอมโพเนนต์ที่ใช้ซ้ำ (Navbar, Footer, Card, Spinner, Modal)
+│   │   ├── layouts/            # โครงสร้าง Layout (MainLayout, AdminLayout)
+│   │   ├── router/             # กำหนดเส้นทางหน้าเว็บ (Vue Router + Route Guards)
+│   │   ├── services/           # Service ติดต่อ REST API ผ่าน Axios
+│   │   ├── stores/             # จัดการ State ส่วนกลาง (authStore, cartStore, toastStore)
+│   │   ├── utils/              # ฟังก์ชันช่วยเหลือ (จัดฟอร์แมตเงินบาท, ตรวจสอบฟอร์ม)
+│   │   └── views/              # หน้าจอต่างๆ (Home, Products, Cart, Checkout, Admin)
+│   ├── .env.example            # ตัวอย่างค่า Environment ฝั่ง Client
+│   └── package.json            # รายการ Dependencies ฝั่ง Client
+│
+├── server/                     # ส่วนเซิร์ฟเวอร์ (Backend: Express + PostgreSQL)
+│   ├── database/
+│   │   ├── schema.sql          # สคริปต์สร้างตารางฐานข้อมูล (users, products, transactions)
+│   │   └── seed.sql            # ข้อมูลสินค้าเสื้อฟุตบอลเริ่มต้น 34 รายการ
+│   ├── scripts/                # สคริปต์จัดการ DB (initDb, createAdmin, createDemoUser)
+│   ├── src/
+│   │   ├── config/             # ตั้งค่า Database Connection Pool และ Environment
+│   │   ├── controllers/        # ควบคุม Logic การรับ Request และตอบกลับ Response
+│   │   ├── docs/openapi.yaml   # เอกสารสเปก API มาตรฐาน OpenAPI 3.0
+│   │   ├── middleware/         # Middleware ตรวจสิทธิ์ (auth, admin, validation, error)
+│   │   ├── routes/             # กำหนด Endpoint URL แยกตามโมดูล
+│   │   ├── services/           # Business Logic และ Query ฐานข้อมูล SQL
+│   │   ├── utils/              # คลาสจัดการข้อผิดพลาด (AppError, mappers)
+│   │   ├── validators/         # Schema ตรวจสอบข้อมูลนำเข้าด้วย Zod
+│   │   ├── app.js              # Express Application Config
+│   │   └── server.js           # จุดเริ่มต้นรันเซิร์ฟเวอร์
+│   ├── tests/                  # ชุดทดสอบอัตโนมัติ (Integration Tests 33 ข้อ)
+│   ├── .env.example            # ตัวอย่างค่า Environment ฝั่ง Server
+│   └── package.json            # รายการ Dependencies ฝั่ง Server
+│
+├── dev.js                      # สคริปต์รันเซิร์ฟเวอร์และหน้าเว็บพร้อมกัน
+├── package.json                # สคริปต์ควบคุมหลักจาก Root
+└── README.md                   # เอกสารประกอบการใช้งานโปรเจกต์
 ```
 
-หรือทดลองผ่าน Swagger UI ที่ `/api-docs` (กด Authorize แล้วใส่ Token ที่ได้จาก login)
+---
 
-ตรวจในฐานข้อมูล:
+## 🗄️ การตั้งค่าฐานข้อมูล PostgreSQL & pgAdmin
 
-```bash
-psql -U postgres -d pinkpitch -c "SELECT id, name, price, stock FROM products ORDER BY id;"
-psql -U postgres -d pinkpitch -c "SELECT id, full_name, email, role, LEFT(password_hash,7) AS hash FROM users;"
-psql -U postgres -d pinkpitch -c "SELECT * FROM transactions; SELECT * FROM transaction_items;"
+### ตารางในฐานข้อมูล (Database Schema)
+
+ระบบจะสร้างตารางให้อัตโนมัติเมื่อเริ่ม Backend โดยใช้สคริปต์ `server/database/schema.sql`:
+
+```mermaid
+erDiagram
+    users ||--o{ transactions : "places"
+    transactions ||--|{ transaction_items : "contains"
+    products ||--o{ transaction_items : "referenced in"
+
+    users {
+        int id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar role "customer | admin"
+        text avatar_url
+        timestamp created_at
+    }
+
+    products {
+        int id PK
+        varchar name
+        varchar team_name
+        varchar category "Club | National"
+        varchar season
+        numeric price
+        int stock
+        text description
+        text image_url
+        boolean is_active
+        timestamp created_at
+    }
+
+    transactions {
+        int id PK
+        int user_id FK
+        numeric total_amount
+        varchar status "pending | completed | cancelled"
+        timestamp created_at
+    }
+
+    transaction_items {
+        int id PK
+        int transaction_id FK
+        int product_id FK
+        varchar product_name
+        numeric price
+        int quantity
+    }
 ```
 
-- **พิสูจน์ว่าสินค้ามาจาก SQL:** `UPDATE products SET price = 1999 WHERE id = 1;` แล้วรีเฟรชหน้า Products ราคาเปลี่ยนทันที
-- **พิสูจน์ว่าสมาชิกถูกบันทึก:** สมัครสมาชิกแล้วรัน `SELECT` ตารางข้างบน `hash` จะขึ้นต้นด้วย `$2a$`/`$2b$` (bcrypt) และข้อมูลยังอยู่หลังรีสตาร์ต Backend
+### การตรวจสอบข้อมูลผ่าน pgAdmin 4
 
-## 9) การทดสอบอัตโนมัติ
+1. เปิดโปรแกรม **pgAdmin 4**
+2. เชื่อมต่อเข้าไปที่ Server: `localhost:5432`
+3. ไปที่ `Databases` ➔ `pinkpitch` ➔ `Schemas` ➔ `public` ➔ `Tables`
+4. คลิกขวาที่ตาราง (เช่น `products` หรือ `users`) ➔ เลือก **View/Edit Data ➔ All Rows**
+5. หรือเปิด **Query Tool (F5)** เพื่อพิมพ์คำสั่ง SQL เช่น:
 
-### Backend (33 ข้อ ใช้ PostgreSQL จริง)
+```sql
+-- ดูรายชื่อสมาชิกทั้งหมด
+SELECT id, full_name, email, role, created_at FROM users ORDER BY id;
 
-ใช้ฐานข้อมูลแยกต่างหาก — **ชุดทดสอบจะ `DROP` และสร้างตารางใหม่ในฐานข้อมูลนั้น** โค้ดปฏิเสธถ้าชื่อฐานข้อมูลไม่มีคำว่า `test` และปฏิเสธการรันถ้าไม่ตั้ง `TEST_DATABASE_URL`
+-- ดูรายการสินค้าและจำนวนสต็อกคงเหลือ
+SELECT id, team_name, name, price, stock, is_active FROM products ORDER BY id;
 
-```bash
-psql -U postgres -c "CREATE DATABASE pinkpitch_test;"
-cd server
-# macOS / Linux
-TEST_DATABASE_URL=postgresql://postgres:รหัสผ่าน@localhost:5432/pinkpitch_test JWT_SECRET=any-long-test-secret-0123456789abcdef npm test
-# Windows PowerShell
-$env:TEST_DATABASE_URL="postgresql://postgres:รหัสผ่าน@localhost:5432/pinkpitch_test"; $env:JWT_SECRET="any-long-test-secret-0123456789abcdef"; npm test
+-- ดูประวัติคำสั่งซื้อทั้งหมด
+SELECT id, user_id, total_amount, status, created_at FROM transactions ORDER BY id DESC;
 ```
 
-ครอบคลุม: สมัคร/อีเมลซ้ำ/hash, Login, สิทธิ์ Admin-Customer, CRUD สินค้า, ค้นหา/กรอง/แบ่งหน้า, ซื้อสินค้า, สต็อกลด/ไม่ติดลบ, ซื้อพร้อมกัน, Rollback เมื่อสต็อกไม่พอ, แยกประวัติการซื้อรายสมาชิก, Dashboard, Health (ฐานข้อมูลล่ม → 503), รีสตาร์ตเซิร์ฟเวอร์จริงแล้วข้อมูลยังอยู่ และ **ตรวจว่าทุก Endpoint ในโค้ดมีใน OpenAPI และในทางกลับกัน**
+---
 
-## 10) ไม่มีโหมดข้อมูลจำลอง (Mock)
+## 👤 บัญชีผู้ใช้สำหรับทดสอบ (Test Accounts)
 
-เว็บอ่านและบันทึกข้อมูลผ่าน Backend ไปยัง PostgreSQL เท่านั้น ถ้าเรียก API ไม่ได้จะแสดง Error State ไม่สลับไปแสดงข้อมูลจำลอง (ถ้าไฟล์ `client/.env` เดิมของคุณยังมี `VITE_USE_MOCK_API` ลบบรรทัดนั้นทิ้งได้ ไม่มีผลแล้ว)
+| บทบาท (Role) | อีเมล (Email) | รหัสผ่าน (Password) | สิทธิ์การใช้งาน |
+| :--- | :--- | :--- | :--- |
+| 🛡️ **ผู้ดูแลระบบ (Admin)** | `admin@pinkpitch.com`<br>*(หรือตามที่ตั้งใน `.env`)* | `AdminPinkPitch123!`<br>*(หรือตามที่ตั้งใน `.env`)* | จัดการสินค้า, อัปเดตสต็อก, ดูคำสั่งซื้อทั้งหมด, ดูรายชื่อสมาชิก |
+| 🛍️ **ลูกค้าทดสอบ (Demo)** | `demo@pinkpitch.test` | `Demo@12345` | สั่งซื้อสินค้า, จัดการตะกร้า, ดูประวัติการสั่งซื้อ |
+| 👤 **ลูกค้าทั่วไป** | สมัครสมาชิกใหม่ได้เองที่หน้า `/register` | ตั้งเองขณะสมัคร | เป็นสิทธิ์ Customer เสมอ |
 
-## 11) ปัญหาที่พบบ่อย
+> [!NOTE]
+> หากต้องการสร้างบัญชี Demo Customer เพิ่มเติม ให้รันคำสั่ง:  
+> `npm run db:demo`
 
-| อาการ                                                                            | วิธีแก้                                                                                                                                    |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend แจ้ง "เชื่อมต่อฐานข้อมูล PostgreSQL ไม่สำเร็จ" | เปิดบริการ PostgreSQL, ตรวจรหัสผ่านใน `DATABASE_URL`, ตรวจว่าสร้างฐานข้อมูล `pinkpitch` แล้ว |
-| Backend แจ้ง "JWT_SECRET ยังเป็นค่าตัวอย่าง"                    | แก้ `JWT_SECRET` ใน `server/.env` ตามหัวข้อ 3                                                                                   |
-| `db:admin` แจ้ง "ยังไม่มีตาราง"                                    | เปิด Backend 1 ครั้ง หรือรัน `npm run db:init` ก่อน                                                                                                             |
-| `db:admin` แจ้งค่ายังเป็นตัวอย่าง/รหัสผ่านสั้น    | แก้ `ADMIN_EMAIL` / `ADMIN_PASSWORD` (อย่างน้อย 10 ตัว)                                                                        |
-| เว็บขึ้น "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้"   | เปิด Backend, ตรวจ `/api/health`, ตรวจ `VITE_API_BASE_URL` และรัน `npm run dev` ของ Frontend ใหม่                  |
-| Console แจ้ง CORS error                                                           | ให้ `CLIENT_URL` ใน `server/.env` ตรงกับ URL ของเว็บ แล้วรีสตาร์ต Backend                                       |
-| พอร์ต 3000/5173 ถูกใช้งาน                                               | ปิดโปรแกรมที่ใช้พอร์ต หรือเปลี่ยน `PORT` (และ `VITE_API_BASE_URL`)                                         |
-| เปิด pgAdmin แล้วไม่เห็นข้อมูล/ตาราง | ตรวจว่า pgAdmin เชื่อมต่อ Server และฐานข้อมูลเดียวกับ `DATABASE_URL` (ดูบรรทัด `✅ เชื่อมต่อฐานข้อมูลสำเร็จ: host:port/ชื่อฐานข้อมูล` ตอนเปิด Backend) แล้ว Refresh ที่ `Schemas → public → Tables` |
-| ชุดทดสอบไม่ยอมรัน                                                    | ตั้ง `TEST_DATABASE_URL` ให้ชี้ฐานข้อมูลทดสอบที่ชื่อมีคำว่า `test`                                      |
-| ต้องการเริ่มข้อมูลใหม่ทั้งหมด | ใน pgAdmin คลิกขวาที่ฐานข้อมูล → Delete แล้วสร้างฐานข้อมูลชื่อเดิมใหม่ จากนั้นเปิด Backend (สร้างตาราง + สินค้าให้อัตโนมัติ) แล้วรัน `npm run db:admin` (ข้อมูลเดิมทั้งหมดจะหายถาวร) |
+---
 
-## เอกสารเพิ่มเติม
+## 🛠️ รวมคำสั่งทั้งหมด (NPM Scripts)
 
-- [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) — เอกสาร API ทุก Endpoint พร้อมตัวอย่าง curl (และ Swagger UI ที่ `/api-docs`)
-- [`docs/USER_MANUAL_TH.md`](docs/USER_MANUAL_TH.md) — คู่มือการใช้งานภาษาไทยสำหรับพิมพ์ส่งอาจารย์
-- [`docs/PRESENTATION_PLAN_TH.md`](docs/PRESENTATION_PLAN_TH.md) — แผนนำเสนอ 30 นาที แบ่งหน้าที่ 3–4 คน และคำถาม-คำตอบ
+### คำสั่งหลักที่รันจาก Root Directory:
 
-## ข้อจำกัดที่ควรทราบ
+| คำสั่ง | การทำงาน |
+| :--- | :--- |
+| `npm run dev` | **⚡ แนะนำ:** รันทั้ง Backend (3000) และ Frontend (5173) พร้อมกันในหน้าต่างเดียว |
+| `npm run install:all` | ติดตั้ง npm dependencies ให้ทั้งฝั่ง Server และ Client ในครั้งเดียว |
+| `npm run db:init` | สั่งรันสคริปต์สร้างตารางและเติมสินค้า 34 รายการลง PostgreSQL |
+| `npm run db:admin` | สร้างบัญชี Admin จากข้อมูลที่ระบุใน `server/.env` |
+| `npm run db:demo` | สร้างบัญชีลูกค้าทดสอบ `demo@pinkpitch.test` |
+| `npm run build` | ทำการ Build Source Code ฝั่ง Frontend สำหรับ Production (`client/dist`) |
+| `npm test` | รันชุดทดสอบอัตโนมัติ (ต้องตั้งค่า `TEST_DATABASE_URL` ก่อน) |
 
-- **ไม่มีระบบชำระเงินจริง** การสั่งซื้อสร้างรายการและตัดสต็อก สถานะเริ่มต้น `pending` (รอชำระเงิน) และยังไม่มี API เปลี่ยนสถานะ
-- สต็อกเป็นรายสินค้า ไม่แยกตามไซซ์ · ตะกร้าเก็บใน `localStorage` ของเบราว์เซอร์
-- JWT เก็บใน `localStorage` เหมาะกับงานเรียนรู้ หากใช้งานจริงควรใช้ HttpOnly Cookie + HTTPS
-- ยังไม่มีรีเซ็ตรหัสผ่าน ยืนยันอีเมล อัปโหลดรูปสินค้า หรือเครื่องมือ Migration
-- `limit` ของ `GET /products` สูงสุด 1000 (หน้าแรกและหน้า Admin ดึงสินค้าทั้งหมดในครั้งเดียว)
-- ยังไม่ได้ทดสอบกับ PostgreSQL บน Cloud ที่บังคับ SSL (อาจต้องเพิ่ม `?sslmode=require` ใน `DATABASE_URL`)
+---
+
+## 🧪 การทดสอบ API & Swagger
+
+### 1. ทดสอบผ่าน Swagger Interactive UI
+เปิดเบราว์เซอร์ไปที่: **[http://localhost:3000/api-docs](http://localhost:3000/api-docs)**  
+สามารถทดสอบเรียก Endpoint ต่างๆ ได้โดยตรงผ่านหน้าเว็บ (หากเป็น Endpoint ที่ต้องใช้สิทธิ์ ให้กดปุ่ม **Authorize** แล้ววาง JWT Token)
+
+### 2. ตัวอย่างคำสั่ง cURL
+
+```bash
+# ตรวจสอบสถานะการเชื่อมต่อเซิร์ฟเวอร์
+curl http://localhost:3000/api/health
+
+# ดึงรายการสินค้าทั้งหมด (ค้นหาคำว่า real madrid)
+curl "http://localhost:3000/api/products?search=real%20madrid"
+
+# สมัครสมาชิกใหม่
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"fullName":"Nontawat Dev","email":"test@pinkpitch.test","password":"Password@1234"}'
+
+# เข้าสู่ระบบ
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@pinkpitch.test","password":"Password@1234"}'
+```
+
+---
+
+## 🤖 การรันชุดทดสอบอัตโนมัติ (Automated Testing)
+
+ชุดทดสอบของ Backend ประกอบด้วย **33 Test Cases** ที่ทำงานกับ PostgreSQL จริง ครอบคลุม:
+- สมัครสมาชิก / ตรวจสอบอีเมลซ้ำ / การแฮชรหัสผ่านด้วย bcrypt
+- การยืนยันตัวตนด้วย JWT และการแบ่งสิทธิ์ Admin / Customer
+- การทำ CRUD สินค้า และการตัดสต็อกเมื่อมีการสั่งซื้อ
+- การป้องกันการซื้อเกินสต็อก และ Database Transaction Rollback
+
+### วิธีรันชุดทดสอบ:
+1. สร้างฐานข้อมูลสำหรับเทสต์แยกต่างหาก (ชื่อต้องมีคำว่า `test`):
+   ```bash
+   psql -U postgres -c "CREATE DATABASE pinkpitch_test;"
+   ```
+2. รันคำสั่งเทสต์:
+   ```bash
+   # บน Windows PowerShell
+   $env:TEST_DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/pinkpitch_test"
+   $env:JWT_SECRET="test-secret-key-at-least-32-chars-long"
+   npm test
+
+   # บน macOS / Linux
+   TEST_DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/pinkpitch_test \
+   JWT_SECRET=test-secret-key-at-least-32-chars-long \
+   npm test
+   ```
+
+---
+
+## ❓ คำถามที่พบบ่อยและการแก้ปัญหา (Troubleshooting)
+
+<details>
+<summary><strong>🔴 1. Backend แจ้ง "เชื่อมต่อ/เตรียมฐานข้อมูลไม่สำเร็จ (password authentication failed)"</strong></summary>
+
+- **สาเหตุ:** รหัสผ่านผู้ใช้ `postgres` ใน `DATABASE_URL` ไม่ถูกต้อง
+- **วิธีแก้:** ตรวจสอบรหัสผ่านที่ตั้งไว้ตอนติดตั้ง PostgreSQL หากรหัสผ่านมีอักขระพิเศษ เช่น `@` ให้แปลงเป็น `%40` ตัวอย่างเช่น `@Baifern` ➔ `%40Baifern`
+</details>
+
+<details>
+<summary><strong>🔴 2. หน้าเว็บขึ้น "ไม่สามารถเชื่อมต่อฐานข้อมูลได้" หรือหมุนค้าง</strong></summary>
+
+- **สาเหตุ:** Backend ยังไม่ได้เปิด หรือเชื่อมต่อ Database ไม่สำเร็จ
+- **วิธีแก้:**
+  1. ตรวจสอบว่า Service PostgreSQL ในเครื่องกำลังรันอยู่
+  2. รัน `npm run dev` และตรวจดู Terminal ฝั่ง `[server]` ว่ามีข้อความ `✅ เชื่อมต่อฐานข้อมูลสำเร็จ` หรือไม่
+  3. ทดสอบเข้า [http://localhost:3000/api/health](http://localhost:3000/api/health)
+</details>
+
+<details>
+<summary><strong>🔴 3. ข้อผิดพลาด "Port 3000 is already in use" หรือ "Port 5173 is in use"</strong></summary>
+
+- **สาเหตุ:** มีโปรเซสเดิมค้างอยู่บนพอร์ตดังกล่าว
+- **วิธีแก้บน Windows PowerShell:**
+  ```powershell
+  # ค้นหา Process ID ที่ใช้งาน Port 3000
+  Get-NetTCPConnection -LocalPort 3000 | Select-Object OwningProcess
+  # สั่งหยุดโปรเซส (แทนที่ PID ด้วยตัวเลขที่ได้)
+  Stop-Process -Id <PID> -Force
+  ```
+</details>
+
+<details>
+<summary><strong>🔴 4. เข้าสู่ระบบ Admin ไม่ได้</strong></summary>
+
+- **วิธีแก้:** รันคำสั่งรีเซ็ตรหัสผ่าน Admin ใหม่ด้วย:
+  ```bash
+  npm run db:admin -- --reset-password
+  ```
+</details>
+
+<details>
+<summary><strong>🔴 5. รันสคริปต์ npm บน PowerShell แล้วติด Security Error (PSSecurityException)</strong></summary>
+
+- **วิธีแก้:** รันคำสั่งปลดล็อกสิทธิ์ของ PowerShell ในฐานะผู้ใช้ปัจจุบัน:
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+  ```
+</details>
+
+---
+
+<p align="center">
+  พัฒนาด้วยความใส่ใจ 💖 เพื่อการเรียนรู้ระบบร้านค้าออนไลน์ Full-Stack คุณภาพสูง<br />
+  <strong>PinkPitch © 2026 – Football Jersey Store</strong>
+</p>
